@@ -16,6 +16,8 @@ python3Packages.buildPythonPackage rec {
     hash = "sha256-AKm40ruVSlRibxzGkIEvz2FQAQ8ealw4A85TJZgXJz0=";
   };
 
+  patches = [ ./fix-garmin-fetch-entry-point.patch ];
+
   build-system = with python3Packages; [ setuptools ];
 
   nativeBuildInputs = with python3Packages; [ pyprojectVersionPatchHook ];

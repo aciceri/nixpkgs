@@ -1,0 +1,10 @@
+diff --git a/src/garmin_grafana/__init__.py b/src/garmin_grafana/__init__.py
+--- a/src/garmin_grafana/__init__.py
++++ b/src/garmin_grafana/__init__.py
+@@ -1,2 +1,5 @@
++from runpy import run_module
++
++
+ def main():
+-    from . import garmin_fetch
++    run_module("garmin_grafana.garmin_fetch", run_name="__main__", alter_sys=True)
