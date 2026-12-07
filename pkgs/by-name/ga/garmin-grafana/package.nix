@@ -6,31 +6,45 @@
 
 python3Packages.buildPythonPackage rec {
   pname = "garmin-grafana";
-  version = "0.5.0";
+  version = "0.6.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "arpanghosh8453";
     repo = "garmin-grafana";
     tag = "v${version}";
-    hash = "sha256-NrT4erpdWwqFBUumQdd5GqpmhIayszzkPd8fUgDRwXY=";
+    hash = "sha256-AKm40ruVSlRibxzGkIEvz2FQAQ8ealw4A85TJZgXJz0=";
   };
 
   build-system = with python3Packages; [ setuptools ];
 
   nativeBuildInputs = with python3Packages; [ pyprojectVersionPatchHook ];
 
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail 'requires-python = "==3.13.*"' 'requires-python = ">=3.13"' \
+      --replace-fail 'dotenv==0.9.9' 'python-dotenv' \
+      --replace-fail 'psycopg[binary]' 'psycopg'
+  '';
+
+  pythonRelaxDeps = true;
+
   dependencies = with python3Packages; [
     fitparse
     garminconnect
     influxdb
     influxdb3-python
+    pandas
+    psycopg
     python-dotenv
   ];
 
   doCheck = false; # there are no tests
 
-  dontCheckRuntimeDeps = true;
+  pythonImportsCheck = [
+    "garmin_grafana"
+    "garmin_grafana.postgres_backend"
+  ];
 
   postInstall = ''
     install -Dt $out/share/grafana-dashboards -m644 Grafana_Dashboard/Garmin-Grafana-Dashboard.json
